@@ -2,7 +2,7 @@
 
 **tin+topo**
 
-[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
 [![Geopandas](https://img.shields.io/badge/Geopandas-Active-success.svg)](https://geopandas.org/)
 [![AGOL](https://img.shields.io/badge/ArcGIS_Online-Ready-orange.svg)](https://www.arcgis.com/)
 
@@ -19,53 +19,91 @@ This project follows the standard `tin+topo` template structure to keep data, ex
 │   ├── processed/         # Cleaned, derived, or finalized spatial data
 │   └── raw/               # Original, unaltered spatial downloads (DO NOT COMMIT to Git)
 ├── notebooks/             # Jupyter Notebooks for spatial exploration and prototyping
-├── scripts/               # Production-ready Python or Node.js scripts
+├── scripts/               # Shared setup script and production-ready scripts
 ├── src/                   # Reusable production Python code
+├── tests/                 # Smoke tests for the locked Python environment
+├── .cursor/environment.json  # Cursor cloud agent environment
+├── .devcontainer/         # Codespaces and local dev container
 ├── .env.example           # Template for local environment variables and secrets
-├── .gitignore             # Standard GIS ignore rules (blocks massive spatial binaries)
-├── AGENTS.md and CLAUDE.md   # AI coding-agent constraints and project guidance
-├── README.md              # Project documentation (You are here!)
-└── requirements.txt       # Python dependencies (pandas, geopandas, arcgis, etc.)
+├── .python-version        # Python version used by uv
+├── pyproject.toml         # Direct Python dependencies
+├── uv.lock                # Locked dependency versions
+├── AGENTS.md and CLAUDE.md
+└── README.md
 ```
 
-## Getting Started
+## Development Environments
 
-### 1. Clone the Repository
-Clone this repository to your local machine (e.g., `C:\github\[project-name]`). Do not clone into a OneDrive-synced folder like `Documents` to avoid sync conflicts.
+Use one of the supported environments below. Each one runs `scripts/setup.sh`, which installs uv, Python 3.13, and the locked dependencies from `uv.lock`. Setup stops on the first error.
 
-### 2. Configure Environment Variables
-**Never commit actual credentials to GitHub.**
-1. Create a copy of `.env.example` and rename it to `.env`.
-2. Fill in only the values required by your project locally. Use ArcGIS named-user or OAuth authentication where available; do not put passwords, tokens, or certificates in source code.
+Python 3.13 is the project version. GeoPandas, PyOgrio, and the ArcGIS API for Python all support 3.13, and the direct dependencies are current releases locked in `uv.lock`.
 
-### 3. Install Dependencies
-Install the required libraries to run this project:
+### GitHub Codespaces from a phone
 
-Python 3.11. `.venv` is the WSL environment. `venv` is the Windows environment. Create the one for the OS you are using, then install the development requirements (they include the production requirements):
+1. On the Android phone, open Chrome and go to `https://github.com/codespaces`.
+2. Sign in to GitHub if prompted. After signing in, type `https://github.com/codespaces` again if the browser does not return to the Codespaces list.
+3. Tap **New codespace**, choose this repository, and create the codespace.
+4. Open the codespace in the browser. If GitHub offers a desktop app, stay in the browser.
+5. Wait for the container to build and for `scripts/setup.sh` to finish. The terminal shows `Setup complete` when the environment is ready.
+6. Rotate the phone to landscape for more room. Use the terminal for `uv run pytest`, `uv run ruff check .`, and `uv run jupyter lab`.
+
+You can also open the repository page, tap **Code**, open the **Codespaces** tab, and create a codespace from there.
+
+### Cursor cloud agents
+
+1. Open this repository in Cursor and start a cloud agent.
+2. Cursor reads `.cursor/environment.json`. The environment installs GIS system libraries and uv, then runs `scripts/setup.sh`.
+3. After the agent starts, confirm the environment with `uv run pytest`.
+
+If a saved Cursor environment already exists for the repository, point that environment at the committed `.cursor/environment.json` so later agents use the same setup.
+
+### Windows PC with WSL2 and Reopen in Container
+
+Use this path on the Windows PC. Keep the clone inside the WSL filesystem.
+
+1. Install WSL2 with Ubuntu, Docker Desktop with the WSL2 backend, and Cursor or VS Code with the Dev Containers extension.
+2. In Ubuntu on WSL, clone the repository under the Linux home directory, for example `~/github/[project-name]`. Keep the clone out of OneDrive and out of `/mnt/c`.
+3. From that Ubuntu shell, run `cursor .` or `code .`.
+4. When the editor opens, run **Dev Containers: Reopen in Container**.
+5. Wait for the image build and `scripts/setup.sh`. The integrated terminal then uses the container environment.
+
+To work in WSL without the container, install the GIS packages listed in `.devcontainer/Dockerfile`, then run `bash scripts/setup.sh` from the repository root. If that shell cannot find `uv` afterward, run `export PATH="$HOME/.local/bin:$PATH"`.
+
+## Secrets
+
+Never commit `.env`, tokens, passwords, or certificates.
+
+1. Copy `.env.example` to `.env` for local work, and fill in only the values the project needs.
+2. For Codespaces, add each secret in the repository under **Settings → Secrets and variables → Codespaces**. Restart the codespace after adding a secret.
+3. For GitHub Actions, add each secret under **Settings → Secrets and variables → Actions**.
+4. Prefer ArcGIS named-user or OAuth authentication. Keep `ARCGIS_PORTAL_URL` and any API keys out of source control.
+
+`.env` is gitignored. Codespaces and Actions inject configured secrets as environment variables with the same names.
+
+## Local Checks
+
+After setup, confirm `uv` is available. In a fresh WSL shell, add the installer directory when needed:
 
 ```sh
-# WSL / Linux
-uv venv --python 3.11 --seed .venv
-. .venv/bin/activate
-python -m pip install -r requirements-dev.txt
+command -v uv >/dev/null || export PATH="$HOME/.local/bin:$PATH"
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
 ```
 
-```bat
-REM Windows
-uv venv --python 3.11 --seed venv
-venv\Scripts\activate
-python -m pip install -r requirements-dev.txt
-```
-
-### 4. Run Local Checks
+Optional pre-commit install:
 
 ```sh
-pre-commit install
-pre-commit run --all-files
-ruff check .
+uv run pre-commit install
+uv run pre-commit run --all-files
 ```
 
-Run `pytest` when the project includes tests.
+Add or upgrade a dependency with uv so `pyproject.toml` and `uv.lock` stay in sync:
+
+```sh
+uv add package-name
+uv add --group dev package-name
+```
 
 ---
 
@@ -87,4 +125,4 @@ Please refer to [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for specific i
 ## Point of Contact
 
 * **Project Owner:** Colin T. Stiles | cts@tinandtopo.com
-* **Last Updated:** 2026-12-03
+* **Last Updated:** 2026-12-30

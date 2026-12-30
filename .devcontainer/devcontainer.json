@@ -1,8 +1,11 @@
 {
   "name": "tin+topo Environment",
-  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
   "remoteUser": "vscode",
-
+  "updateRemoteUserUID": true,
   "customizations": {
     "vscode": {
       "extensions": [
@@ -11,18 +14,42 @@
         "Google.geminicodeassist",
         "ms-python.python",
         "ms-python.vscode-pylance",
+        "ms-python.debugpy",
         "ms-toolsai.jupyter",
         "charliermarsh.ruff",
         "mechatroner.rainbow-csv",
         "GitHub.vscode-pull-request-github",
         "github.vscode-github-actions",
         "redhat.vscode-yaml",
-        "DavidAnson.vscode-markdownlint",
+        "tamasfe.even-better-toml",
         "EditorConfig.EditorConfig",
+        "DavidAnson.vscode-markdownlint",
         "ms-azuretools.vscode-containers"
-      ]
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.unittestEnabled": false,
+        "python.testing.pytestArgs": ["tests"],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+          }
+        },
+        "files.eol": "\n",
+        "files.insertFinalNewline": true
+      }
     }
   },
-
-  "postCreateCommand": "python -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install --no-cache-dir -r requirements-dev.txt"
+  "forwardPorts": [8888],
+  "portsAttributes": {
+    "8888": {
+      "label": "JupyterLab",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash scripts/setup.sh",
+  "postStartCommand": "uv --version && python --version"
 }

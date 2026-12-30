@@ -1,17 +1,18 @@
 # Pre-commit hooks for code quality and consistency
-# Install: pip install pre-commit
-# Setup: pre-commit install
-# Run manually: pre-commit run --all-files
+# Install: uv run pre-commit install
+# Setup: uv run pre-commit install
+# Run manually: uv run pre-commit run --all-files
 
 repos:
   # Trailing whitespace and end-of-file fixer
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+      - id: check-toml
       - id: check-merge-conflict
       - id: detect-private-key
       - id: detect-aws-credentials
@@ -20,7 +21,7 @@ repos:
 
   # Python linting with ruff
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.8
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: ['--fix']
@@ -28,7 +29,7 @@ repos:
 
   # Markdown linting
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.39.0
+    rev: v0.49.1
     hooks:
       - id: markdownlint
         args: ['--fix']

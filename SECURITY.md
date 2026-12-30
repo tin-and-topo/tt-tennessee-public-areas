@@ -9,6 +9,6 @@ Report it privately to the project owner listed in the README, including the aff
 
 - Keep credentials, tokens, certificates, and local environment files out of Git.
 - Use HTTPS with certificate verification enabled for external services.
-- Pin Python dependencies and review updates before merging them.
+- Keep `pyproject.toml` and `uv.lock` in sync, and review dependency updates before merging them.
 - Run the configured pre-commit checks before submitting changes.
 - Confirm the target portal, account, and item identifiers before any ArcGIS write operation.

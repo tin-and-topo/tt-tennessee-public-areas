@@ -65,7 +65,7 @@ Make the smallest safe change that satisfies the user's request while preserving
 - For Markdown-only edits, review heading levels, links, tables, fenced code blocks, and list indentation.
 - For JSON, YAML, TOML, GitHub Actions, and configuration files, validate syntax with available tooling when possible; otherwise inspect syntax carefully.
 - For code edits, inspect surrounding code for imports, naming conventions, indentation, and expected side effects.
-- Do not introduce generated artifacts, build outputs, lockfiles, logs, cache directories, or editor metadata such as `.vscode/` files unless explicitly requested.
+- Keep the committed `uv.lock` in sync with `pyproject.toml`. Do not introduce other generated artifacts, build outputs, logs, cache directories, or editor metadata such as `.vscode/` files unless explicitly requested.
 - When command execution is available, run the narrowest meaningful test, formatter, linter, or syntax check. If commands are blocked, tell the user the exact command to run manually.
 
 
@@ -117,17 +117,19 @@ A task is complete when the requested direct edits are made and the response inc
 ## Repository Layout
 
 - `data/` (git-ignored): `raw/` holds original downloads (do not commit); `processed/` holds cleaned, derived spatial outputs.
-- `notebooks/`: Jupyter exploration. `src/`: production code. `scripts/`: production-ready scripts.
-- `.devcontainer/`: VS Code dev container config. `.env.example`: environment variable template. `.gitignore`: spatial binary and secret blocklist.
+- `notebooks/`: Jupyter exploration. `src/`: production code. `scripts/`: shared setup and production-ready scripts. `tests/`: smoke tests.
+- `.devcontainer/`: Codespaces and local dev container. `.cursor/environment.json`: Cursor cloud agent environment. `.env.example`: environment variable template. `.gitignore`: spatial binary and secret blocklist.
+- `pyproject.toml`: direct dependencies. `uv.lock`: locked versions. `.python-version`: Python 3.13.
 
 ## Python Environment and Commands
 
-- **Python Version:** 3.11 (`.python-version` and `.devcontainer/devcontainer.json`).
-- **Virtual environments:** `.venv` is the WSL/Linux environment (`bin/python`). `venv` is the Windows environment (`Scripts\python.exe`). Keep both. A virtual environment built on one OS does not run on the other, and both directories are gitignored. Create them with Python 3.11: `uv venv --python 3.11 --seed .venv` in WSL, and `uv venv --python 3.11 --seed venv` in Windows.
-- **Package Manager:** pip from the environment for the OS you are using. Dev tools: ruff (linting) and pytest (when tests exist).
-- **Install Dependencies:** Only when the user asks for setup or approves the install. Use that environment's Python: `python -m pip install -r requirements.txt` (production) and `python -m pip install -r requirements-dev.txt` (development, includes JupyterLab).
-- **Run Code:** Notebooks with `jupyter lab`; scripts with `python scripts/my_script.py` or through scheduled tasks; tests with `pytest`.
-- **Lint:** `ruff check .` (ruff enforces PEP 8 conventions).
+- **Python Version:** 3.13 (`.python-version`, `pyproject.toml`, and the dev container image).
+- **Package Manager:** uv. `pyproject.toml` is the source of direct dependencies and `uv.lock` is the committed lockfile.
+- **Virtual environment:** `.venv` created by `uv sync`. It is gitignored.
+- **Shared setup:** `bash scripts/setup.sh`. The dev container, Cursor cloud agents, and CI all use this script. Setup must fail loudly.
+- **Install Dependencies:** Only when the user asks for setup or approves the install. Run `bash scripts/setup.sh`, or `uv add` / `uv add --group dev` when changing dependencies.
+- **Run Code:** Notebooks with `uv run jupyter lab`; scripts with `uv run python scripts/my_script.py`; tests with `uv run pytest`.
+- **Lint:** `uv run ruff check .` and `uv run ruff format --check .`.
 - **Test Changes:** Test changes in notebooks or scripts before committing.
 
 ## Spatial Data Storage and Practices
