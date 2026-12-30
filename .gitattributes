@@ -23,9 +23,12 @@ NOTICE text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
 *.toml text eol=lf
+*.lock text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
 .env.example text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
 
 # Binary files
 *.shp binary

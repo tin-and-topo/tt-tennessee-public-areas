@@ -1,0 +1,6 @@
+{
+  "name": "tin+topo GIS",
+  "user": "ubuntu",
+  "baseInstall": "set -euo pipefail; cd /tmp; sudo apt-get update; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gdal-bin libgdal-dev libgeos-dev libproj-dev libspatialindex-dev proj-bin proj-data; curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/0.14.0/install.sh | sh; sudo ln -sf \"$HOME/.local/bin/uv\" /usr/local/bin/uv; sudo ln -sf \"$HOME/.local/bin/uvx\" /usr/local/bin/uvx; /usr/local/bin/uv python install 3.13",
+  "install": "set -euo pipefail; setup=''; for candidate in \"$PWD/scripts/setup.sh\" /workspace/scripts/setup.sh /agent/repos/*/scripts/setup.sh; do if [ -f \"$candidate\" ]; then setup=\"$candidate\"; break; fi; done; if [ -z \"$setup\" ]; then echo 'scripts/setup.sh not found' >&2; exit 1; fi; bash \"$setup\""
+}
